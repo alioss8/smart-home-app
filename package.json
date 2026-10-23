@@ -1,0 +1,12 @@
+{
+  "name": "smart-home-app",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @smart-home/web dev",
+    "dev:mobile": "pnpm --filter @smart-home/mobile start",
+    "build:web": "pnpm --filter @smart-home/web build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}
