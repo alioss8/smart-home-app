@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Akıllı Ev",
+    "slug": "smart-home-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.smarthome.app" },
+    "android": { "package": "dev.smarthome.app" }
+  }
+}
