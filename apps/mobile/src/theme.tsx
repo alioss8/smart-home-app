@@ -32,6 +32,7 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 type ThemeContextValue = {
   theme: Theme;
   mode: ThemeMode;
+  isDark: boolean;
   setMode: (mode: ThemeMode) => void;
 };
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -43,7 +44,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const isDark = mode === 'system' ? scheme === 'dark' : mode === 'dark';
 const theme = useMemo(() => (isDark ? dark : light), [isDark]);
 
-  const value = useMemo(() => ({ theme, mode, setMode }), [theme, mode]);
+  const value = useMemo(() => ({ theme, mode, isDark, setMode }), [theme, mode, isDark]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 export function useTheme() {
