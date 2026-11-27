@@ -10,7 +10,7 @@ import {
   type SwitchableDevice,
 } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
-import { useTheme, type Theme } from './theme';
+import { useTheme, type Theme, type ThemeMode } from './theme';
 
 const STATUS_LABELS: Record<ConnectionStatus, string> = {
   idle: 'Bağlı değil',
@@ -20,13 +20,24 @@ const STATUS_LABELS: Record<ConnectionStatus, string> = {
 };
 
 export function HomeScreen() {
-  const theme = useTheme();
+  const { theme, mode: themeMode, setMode } = useTheme();
   const rooms = useHome((s) => s.rooms);
   const status = useHome((s) => s.status);
   const mode = useHome((s) => s.mode);
   const stats = useHome(summary);
 
   const dotColor = { idle: theme.muted, connecting: theme.warn, connected: theme.ok, error: theme.danger }[status];
+  
+  const nextMode: Record<ThemeMode, ThemeMode> = {
+  system: 'light',
+  light: 'dark',     
+  dark: 'system',    
+};
+const modeLabel: Record<ThemeMode, string> = {
+  system: 'Otomatik',
+  light: 'Açık',
+  dark: 'Koyu',
+};
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.bg }]}>
@@ -34,6 +45,9 @@ export function HomeScreen() {
         <Text style={[styles.eyebrow, { color: theme.muted }]}>Akıllı Ev</Text>
         <View style={styles.titleRow}>
           <Text style={[styles.title, { color: theme.text }]}>Evim</Text>
+          <Pressable onPress={() => setMode(nextMode[themeMode])}     hitSlop={8}>
+            <Text style={{ color: theme.muted }}>{modeLabel[themeMode]}</Text>
+          </Pressable>
           <View style={[styles.badge, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={[styles.dot, { backgroundColor: dotColor }]} />
             <Text style={{ color: theme.text }}>{STATUS_LABELS[status]}</Text>
