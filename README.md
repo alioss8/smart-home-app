@@ -2,15 +2,11 @@
 
 Evdeki ışıkları, prizleri ve sıcaklık/nem sensörlerini telefondan ve tarayıcıdan yöneten bir akıllı ev uygulaması. Mobil uygulama **React Native + Expo**, web paneli **React + Vite** ile yazıldı. İkisi de aynı TypeScript çekirdeğini paylaşıyor. Gerçek cihaz tarafı **ESP32 + MQTT** üzerine kurulu. Cihaz bağlı değilken aynı arayüz, gerçeğini taklit eden sahte (mock) bir ESP32 ile çalışıyor.
 
-> Ekran görüntüleri yakında eklenecek.
-
-<!-- docs/screenshots/ altına home.png, rooms.png ve device.png eklenince bu yorumu kaldır:
 <p align="center">
-  <img src="docs/screenshots/home.png" width="230" alt="Ana sayfa" />
-  <img src="docs/screenshots/rooms.png" width="230" alt="Odalar" />
-  <img src="docs/screenshots/device.png" width="230" alt="Sensör detayı ve grafik" />
+  <img src="docs/screenshots/home.png" width="230" alt="Ana sayfa: özet kartları, iklim sensörü ve açık cihazlar" />
+  <img src="docs/screenshots/rooms.png" width="230" alt="Odalar: oda oda ışık, priz ve sensör kartları" />
+  <img src="docs/screenshots/device.png" width="230" alt="Sensör detayı: sıcaklık geçmişi grafiği ve istatistikler" />
 </p>
--->
 
 ## Özellikler
 
