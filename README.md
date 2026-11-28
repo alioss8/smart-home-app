@@ -6,6 +6,7 @@ Evdeki ışıkları, prizleri ve sıcaklık/nem sensörlerini telefondan ve tara
   <img src="docs/screenshots/home.png" width="230" alt="Ana sayfa: özet kartları, iklim sensörü ve açık cihazlar" />
   <img src="docs/screenshots/rooms.png" width="230" alt="Odalar: oda oda ışık, priz ve sensör kartları" />
   <img src="docs/screenshots/device.png" width="230" alt="Sensör detayı: sıcaklık geçmişi grafiği ve istatistikler" />
+  <img src="docs/screenshots/toggle.gif" width="230" alt="Bir ışığı açıp kapatma: animasyonlu düğme" />
 </p>
 
 ## Özellikler
