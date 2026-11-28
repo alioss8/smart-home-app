@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeStore, MockAdapter } from '@smart-home/core';
 import { HomeStoreProvider } from '@smart-home/core/react';
+import { AutomationsProvider } from '../automations';
 import { ErrorToast } from '../components/ErrorToast';
 import { ThemeProvider, useTheme } from '../theme';
 
@@ -18,7 +19,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <HomeStoreProvider store={store}>
         <ThemeProvider>
-          <RootStack />
+          <AutomationsProvider>
+            <RootStack />
+          </AutomationsProvider>
         </ThemeProvider>
       </HomeStoreProvider>
     </SafeAreaProvider>
@@ -41,6 +44,7 @@ function RootStack() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="device/[id]" options={{ title: 'Cihaz', headerBackTitle: 'Geri' }} />
+        <Stack.Screen name="automation/new" options={{ title: 'Yeni kural', presentation: 'modal' }} />
       </Stack>
       <ErrorToast />
       <StatusBar style={isDark ? 'light' : 'dark'} />

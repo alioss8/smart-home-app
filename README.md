@@ -14,7 +14,8 @@ Evdeki ışıkları, prizleri ve sıcaklık/nem sensörlerini telefondan ve tara
 ## Özellikler
 
 **Mobil (Expo SDK 58, React Native 0.88)**
-- Alt sekmeli navigasyon (Expo Router): Ana sayfa, Odalar, Ayarlar ve cihaz detay ekranı
+- Alt sekmeli navigasyon (Expo Router): Ana sayfa, Odalar, Senaryolar, Ayarlar ve cihaz detay ekranı
+- Tek dokunuşla sahneler (Akşam, Sabah kahvesi, İyi geceler, Evden çıkış) ve "sıcaklık 24°C'yi geçince prizi aç" gibi sensöre bağlı otomasyon kuralları; kurallar cihazda saklanır
 - Işık ve prizleri tek dokunuşla açıp kapatma, odadaki her şeyi tek seferde açma/kapatma
 - Sensör geçmişi grafiği (sıcaklık / nem), en düşük, ortalama, en yüksek ve değişim değerleri
 - Açık / koyu / otomatik tema, seçim cihazda saklanır (AsyncStorage)
@@ -84,7 +85,7 @@ pnpm typecheck
 
 ## Testler
 
-- **Core (Vitest):** store'un iyimser güncellemesi ve geri alması, sensör geçmişi, yeniden bağlanma, grafik ölçekleme ve istatistik fonksiyonları
+- **Core (Vitest):** store'un iyimser güncellemesi ve geri alması, sensör geçmişi, yeniden bağlanma, grafik ölçekleme ve istatistik fonksiyonları, sahneler ve otomasyon motoru
 - **Mobil (Jest + Testing Library):** cihaz kartları, sensör grafiği ve bağlantı uyarı bandı
 
 ## Donanım (lehimsiz)
@@ -96,6 +97,6 @@ ESP32-S (CH340C), DHT22, breadboard, LED'ler, 220Ω ve 10kΩ direnç, jumper kab
 - [x] Tema, bileşenler, navigasyon, sensör grafiği, kalıcı ayarlar, yükleme durumları, animasyon ve erişilebilirlik
 - [x] Testler ve dokümantasyon
 - [x] CI (GitHub Actions): her PR'da tip kontrolü, testler, web build ve mobil bundle
-- [ ] Senaryolar ve otomasyonlar
+- [x] Senaryolar ve otomasyonlar
 - [ ] Türkçe / İngilizce dil desteği
 - [ ] ESP32 + MQTT ile gerçek cihaz bağlantısı
