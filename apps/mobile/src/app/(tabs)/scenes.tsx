@@ -4,12 +4,13 @@ import type { ComponentProps } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { DEFAULT_SCENES, isSceneActive, runScene, type Scene } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
-import { describeRule, useAutomations } from '../../automations';
+import { describeRule, ruleName, useAutomations } from '../../automations';
 import { cardStyles } from '../../components/cardStyles';
 import { PressableScale } from '../../components/PressableScale';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
 import { tapFeedback } from '../../haptics';
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -23,13 +24,14 @@ const SCENE_ICONS: Record<string, IconName> = {
 
 export default function ScenesTab() {
   const { theme } = useTheme();
+  const { t } = useT();
   const { rules, lastFired, setEnabled, removeRule } = useAutomations();
   const state = useHome((s) => s);
 
   return (
-    <Screen title="Senaryolar">
+    <Screen title={t.scenes.title}>
       <View style={styles.section}>
-        <SectionTitle>Sahneler</SectionTitle>
+        <SectionTitle>{t.scenes.scenes}</SectionTitle>
         <View style={styles.grid}>
           {DEFAULT_SCENES.map((scene) => (
             <SceneButton key={scene.id} scene={scene} />
@@ -39,7 +41,7 @@ export default function ScenesTab() {
 
       <View style={styles.section}>
         <View style={styles.headerRow}>
-          <SectionTitle>Otomasyonlar</SectionTitle>
+          <SectionTitle>{t.scenes.automations}</SectionTitle>
           <Pressable
             accessibilityRole="button"
             hitSlop={8}
@@ -47,38 +49,39 @@ export default function ScenesTab() {
             style={styles.addButton}
           >
             <Ionicons name="add" size={18} color={theme.accent} />
-            <Text style={{ color: theme.accent, fontWeight: '600' }}>Kural ekle</Text>
+            <Text style={{ color: theme.accent, fontWeight: '600' }}>{t.scenes.addRule}</Text>
           </Pressable>
         </View>
 
         {rules.length === 0 ? (
-          <Text style={{ color: theme.muted }}>Henüz kural yok. "Kural ekle" ile ilkini oluştur.</Text>
+          <Text style={{ color: theme.muted }}>{t.scenes.noRules}</Text>
         ) : (
           <View style={[styles.group, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {rules.map((rule, i) => (
               <Pressable
                 key={rule.id}
-                accessibilityHint="Silmek için basılı tutun"
+                accessibilityHint={t.scenes.deleteHint}
                 onLongPress={() =>
-                  Alert.alert('Kuralı sil', `"${rule.name}" silinsin mi?`, [
-                    { text: 'Vazgeç', style: 'cancel' },
-                    { text: 'Sil', style: 'destructive', onPress: () => removeRule(rule.id) },
+                  Alert.alert(t.scenes.deleteTitle, t.scenes.deleteBody(ruleName(rule, t)), [
+                    { text: t.common.cancel, style: 'cancel' },
+                    { text: t.scenes.delete, style: 'destructive', onPress: () => removeRule(rule.id) },
                   ])
                 }
                 style={[styles.ruleRow, i > 0 && { borderTopWidth: 1, borderTopColor: theme.border }]}
               >
                 <View style={styles.ruleText}>
-                  <Text style={{ color: theme.text, fontWeight: '600' }}>{rule.name}</Text>
-                  <Text style={{ color: theme.muted, fontSize: 13 }}>{describeRule(rule, state)}</Text>
+                  <Text style={{ color: theme.text, fontWeight: '600' }}>{ruleName(rule, t)}</Text>
+                  <Text style={{ color: theme.muted, fontSize: 13 }}>{describeRule(rule, state, t)}</Text>
                   {lastFired[rule.id] ? (
                     <Text style={{ color: theme.ok, fontSize: 12 }}>
-                      Son çalışma{' '}
-                      {new Date(lastFired[rule.id]!).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+                      {t.scenes.lastRun(
+                        new Date(lastFired[rule.id]!).toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' }),
+                      )}
                     </Text>
                   ) : null}
                 </View>
                 <Switch
-                  accessibilityLabel={`${rule.name} etkin`}
+                  accessibilityLabel={t.scenes.enabledLabel(ruleName(rule, t))}
                   value={rule.enabled}
                   onValueChange={(enabled) => {
                     tapFeedback();
@@ -91,10 +94,7 @@ export default function ScenesTab() {
             ))}
           </View>
         )}
-        <Text style={[styles.footnote, { color: theme.muted }]}>
-          Kurallar koşul gerçekleştiği anda bir kez çalışır. Cihazı elle değiştirirsen, koşul bitip yeniden başlayana kadar
-          dokunmaz. Silmek için kurala basılı tut.
-        </Text>
+        <Text style={[styles.footnote, { color: theme.muted }]}>{t.scenes.footnote}</Text>
       </View>
     </Screen>
   );
@@ -102,6 +102,8 @@ export default function ScenesTab() {
 
 function SceneButton({ scene }: { scene: Scene }) {
   const { theme } = useTheme();
+  const { t } = useT();
+  const name = t.scenes.names[scene.id] ?? scene.name;
   const store = useHomeStore();
   const active = useHome((s) => isSceneActive(s, scene));
   const connected = useHome((s) => s.status === 'connected');
@@ -109,9 +111,9 @@ function SceneButton({ scene }: { scene: Scene }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${scene.name} sahnesi`}
+      accessibilityLabel={t.scenes.sceneLabel(name)}
       accessibilityState={{ selected: active, disabled: !connected }}
-      accessibilityHint={`${scene.actions.length} cihazı ayarlar`}
+      accessibilityHint={t.scenes.sceneHint(scene.actions.length)}
       disabled={!connected}
       onPress={() => {
         tapFeedback();
@@ -134,8 +136,8 @@ function SceneButton({ scene }: { scene: Scene }) {
         accessibilityElementsHidden
         importantForAccessibility="no"
       />
-      <Text style={[cardStyles.name, { color: theme.text }]}>{scene.name}</Text>
-      <Text style={{ color: theme.muted, fontSize: 13 }}>{active ? 'Etkin' : `${scene.actions.length} cihaz`}</Text>
+      <Text style={[cardStyles.name, { color: theme.text }]}>{name}</Text>
+      <Text style={{ color: theme.muted, fontSize: 13 }}>{active ? t.scenes.active : t.scenes.deviceCount(scene.actions.length)}</Text>
     </PressableScale>
   );
 }

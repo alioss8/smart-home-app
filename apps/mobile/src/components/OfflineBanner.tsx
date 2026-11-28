@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useHome, useHomeStore } from '@smart-home/core/react';
+import { useT } from '../i18n';
 import { useTheme } from '../theme';
 
 /**
@@ -8,6 +9,7 @@ import { useTheme } from '../theme';
  */
 export function OfflineBanner() {
   const { theme } = useTheme();
+  const { t } = useT();
   const store = useHomeStore();
   const status = useHome((s) => s.status);
   const hasData = useHome((s) => s.deviceOrder.length > 0);
@@ -16,12 +18,7 @@ export function OfflineBanner() {
   if (status === 'connected' || (!hasData && status === 'connecting')) return null;
 
   const reconnecting = status === 'connecting';
-  const message =
-    status === 'error'
-      ? 'Eve bağlanılamadı. Gösterilen durumlar güncel olmayabilir.'
-      : reconnecting
-        ? 'Yeniden bağlanılıyor…'
-        : 'Bağlantı kesildi. Gösterilen durumlar güncel olmayabilir.';
+  const message = status === 'error' ? t.offline.error : reconnecting ? t.offline.reconnecting : t.offline.disconnected;
 
   return (
     <View
@@ -33,7 +30,7 @@ export function OfflineBanner() {
         <ActivityIndicator color={theme.warn} />
       ) : (
         <Pressable accessibilityRole="button" onPress={() => void store.refresh()} hitSlop={8}>
-          <Text style={[styles.action, { color: theme.warn }]}>Yeniden bağlan</Text>
+          <Text style={[styles.action, { color: theme.warn }]}>{t.offline.reconnect}</Text>
         </Pressable>
       )}
     </View>

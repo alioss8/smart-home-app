@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { SwitchableDevice } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
 import { tapFeedback } from '../haptics';
+import { useT } from '../i18n';
 import { useTheme } from '../theme';
 import { cardStyles } from './cardStyles';
 import { DeviceIcon } from './DeviceIcon';
@@ -13,6 +14,7 @@ type Props = { device: SwitchableDevice };
 
 export function SwitchCard({ device }: Props) {
   const { theme } = useTheme();
+  const { t } = useT();
   const store = useHomeStore();
   const pending = useHome((s) => !!s.pending[device.id]);
 
@@ -21,8 +23,8 @@ export function SwitchCard({ device }: Props) {
       accessibilityRole="switch"
       accessibilityLabel={device.name}
       accessibilityState={{ checked: device.on, busy: pending, disabled: !device.online }}
-      accessibilityHint="Ayrıntılar için basılı tutun"
-      accessibilityActions={[{ name: 'longpress', label: 'Ayrıntıları aç' }]}
+      accessibilityHint={t.card.detailsHint}
+      accessibilityActions={[{ name: 'longpress', label: t.card.openDetails }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'longpress') openDetails();
       }}
@@ -49,7 +51,7 @@ export function SwitchCard({ device }: Props) {
       {pending ? (
         <ActivityIndicator size="small" color={theme.muted} style={{ alignSelf: 'flex-start' }} />
       ) : (
-        <Text style={{ color: theme.muted }}>{!device.online ? 'Çevrimdışı' : device.on ? 'Açık' : 'Kapalı'}</Text>
+        <Text style={{ color: theme.muted }}>{!device.online ? t.common.offline : device.on ? t.common.on : t.common.off}</Text>
       )}
     </PressableScale>
   );

@@ -3,6 +3,7 @@ import { AutomationEngine, DEFAULT_RULES, type AutomationRule, type HomeState } 
 import { useHomeStore } from '@smart-home/core/react';
 import { tapFeedback } from './haptics';
 import { usePersistentState } from './hooks/usePersistentState';
+import type { Strings } from './i18n/strings';
 
 type AutomationsContextValue = {
   rules: AutomationRule[];
@@ -78,15 +79,23 @@ export function useAutomations() {
   return ctx;
 }
 
-const METRIC_TEXT = { temperature: 'sıcaklığı', humidity: 'nemi' } as const;
-
-/** Human sentence for a rule, e.g. "Salon sıcaklığı 23°C'nin üstüne çıkınca Tavan Lambası kapanır". */
-export function describeRule(rule: AutomationRule, state: HomeState): string {
+/** Human sentence for a rule in the active language, e.g. "Salon sıcaklığı 23°C üstüne çıkınca Tavan Lambası kapanır." */
+export function describeRule(rule: AutomationRule, state: HomeState, t: Strings): string {
   const sensor = state.devices[rule.when.sensorId];
   const device = state.devices[rule.then.deviceId];
-  const room = state.rooms.find((r) => r.id === sensor?.roomId)?.name ?? sensor?.name ?? 'Sensör';
+  const room = state.rooms.find((r) => r.id === sensor?.roomId)?.name ?? sensor?.name ?? t.rule.sensorFallback;
   const value = rule.when.metric === 'temperature' ? `${rule.when.value}°C` : `%${rule.when.value}`;
-  const edge = rule.when.op === 'above' ? 'üstüne çıkınca' : 'altına inince';
-  const action = rule.then.on ? 'açılır' : 'kapanır';
-  return `${room} ${METRIC_TEXT[rule.when.metric]} ${value} ${edge} ${device?.name ?? 'cihaz'} ${action}.`;
+  return t.rule.describe(
+    room,
+    rule.when.metric,
+    value,
+    rule.when.op,
+    device?.name ?? t.rule.deviceFallback,
+    rule.then.on,
+  );
+}
+
+/** Built-in rules have translated names; rules the user created keep the name they typed. */
+export function ruleName(rule: AutomationRule, t: Strings): string {
+  return t.rule.defaultNames[rule.id] ?? rule.name;
 }

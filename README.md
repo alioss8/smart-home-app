@@ -19,6 +19,7 @@ Evdeki ışıkları, prizleri ve sıcaklık/nem sensörlerini telefondan ve tara
 - Işık ve prizleri tek dokunuşla açıp kapatma, odadaki her şeyi tek seferde açma/kapatma
 - Sensör geçmişi grafiği (sıcaklık / nem), en düşük, ortalama, en yüksek ve değişim değerleri
 - Açık / koyu / otomatik tema, seçim cihazda saklanır (AsyncStorage)
+- Türkçe / İngilizce arayüz (telefonun dilini izler ya da Ayarlar'dan seçilir); paketsiz, tip güvenli çeviri sözlüğü: eksik bir çeviri derleme hatası verir
 - Yüklenirken iskelet kartlar, bağlantı kopunca uyarı bandı ve tek dokunuşla yeniden bağlanma, aşağı çekip yenileme
 - Reanimated ile UI thread'inde çalışan animasyonlar, dokunsal geri bildirim (haptics)
 - Erişilebilirlik: ekran okuyucu etiketleri, "hareketi azalt" ayarına uyum, sesli hata bildirimleri
@@ -98,5 +99,5 @@ ESP32-S (CH340C), DHT22, breadboard, LED'ler, 220Ω ve 10kΩ direnç, jumper kab
 - [x] Testler ve dokümantasyon
 - [x] CI (GitHub Actions): her PR'da tip kontrolü, testler, web build ve mobil bundle
 - [x] Senaryolar ve otomasyonlar
-- [ ] Türkçe / İngilizce dil desteği
+- [x] Türkçe / İngilizce dil desteği
 - [ ] ESP32 + MQTT ile gerçek cihaz bağlantısı

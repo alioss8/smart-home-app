@@ -8,6 +8,7 @@ import { SensorCard } from '../../components/SensorCard';
 import { SkeletonGrid } from '../../components/Skeleton';
 import { Stat } from '../../components/Stat';
 import { SwitchCard } from '../../components/SwitchCard';
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 function allDevices(state: HomeState): Device[] {
@@ -19,6 +20,7 @@ const selectActive = (s: HomeState) => allDevices(s).filter(isSwitchable).filter
 
 export default function HomeTab() {
   const { theme } = useTheme();
+  const { t } = useT();
   const store = useHomeStore();
   const loaded = useHome((s) => s.rooms.length > 0);
   const roomCount = useHome((s) => s.rooms.length);
@@ -27,31 +29,31 @@ export default function HomeTab() {
   const active = useHome(selectActive);
 
   return (
-    <Screen eyebrow="Akıllı Ev" title="Evim" accessory={<ConnectionBadge />} onRefresh={() => store.refresh()}>
+    <Screen eyebrow={t.home.eyebrow} title={t.home.title} accessory={<ConnectionBadge />} onRefresh={() => store.refresh()}>
       <View style={styles.stats}>
-        <Stat label="Açık cihaz" value={`${stats.activeCount}/${stats.switchableCount}`} />
+        <Stat label={t.home.activeDevices} value={`${stats.activeCount}/${stats.switchableCount}`} />
         <Stat
-          label="Ort. sıcaklık"
+          label={t.home.avgTemperature}
           value={stats.averageTemperature == null ? '—' : `${stats.averageTemperature.toFixed(1)}°`}
         />
-        <Stat label="Oda" value={String(roomCount)} />
+        <Stat label={t.home.rooms} value={String(roomCount)} />
       </View>
 
       {!loaded ? (
         <>
           <View style={styles.section}>
-            <SectionTitle>İklim</SectionTitle>
+            <SectionTitle>{t.home.climate}</SectionTitle>
             <SkeletonGrid count={2} />
           </View>
           <View style={styles.section}>
-            <SectionTitle>Şu an açık</SectionTitle>
+            <SectionTitle>{t.home.activeNow}</SectionTitle>
             <SkeletonGrid count={2} />
           </View>
         </>
       ) : (
         <>
           <View style={styles.section}>
-            <SectionTitle>İklim</SectionTitle>
+            <SectionTitle>{t.home.climate}</SectionTitle>
             <View style={styles.grid}>
               {sensors.map((device) => (
                 <SensorCard key={device.id} device={device} />
@@ -60,9 +62,9 @@ export default function HomeTab() {
           </View>
 
           <View style={styles.section}>
-            <SectionTitle>Şu an açık</SectionTitle>
+            <SectionTitle>{t.home.activeNow}</SectionTitle>
             {active.length === 0 ? (
-              <Text style={{ color: theme.muted }}>Tüm cihazlar kapalı.</Text>
+              <Text style={{ color: theme.muted }}>{t.home.allOff}</Text>
             ) : (
               <View style={styles.grid}>
                 {active.map((device) => (
