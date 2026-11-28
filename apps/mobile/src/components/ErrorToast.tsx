@@ -3,12 +3,14 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useHome, useHomeStore } from '@smart-home/core/react';
 import { errorFeedback } from '../haptics';
+import { useT } from '../i18n';
 import { useTheme } from '../theme';
 
 const AUTO_DISMISS_MS = 4000;
 
 export function ErrorToast() {
   const { theme } = useTheme();
+  const { t } = useT();
   const store = useHomeStore();
   const error = useHome((s) => s.error);
   const reduceMotion = useReducedMotion();
@@ -31,7 +33,7 @@ export function ErrorToast() {
     >
       <Pressable
         accessibilityRole="alert"
-        accessibilityHint="Kapatmak için dokunun"
+        accessibilityHint={t.toast.dismissHint}
         onPress={() => store.dismissError()}
         style={[styles.toast, { backgroundColor: theme.danger }]}
       >

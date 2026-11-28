@@ -8,29 +8,29 @@ import { DeviceIcon } from '../../components/DeviceIcon';
 import { PressableScale } from '../../components/PressableScale';
 import { SensorChart } from '../../components/SensorChart';
 import { tapFeedback } from '../../haptics';
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 /** Stable fallback so the selector doesn't return a new [] on every render. */
 const EMPTY_READINGS: SensorReading[] = [];
 
-const KIND_LABELS = { light: 'Işık', plug: 'Priz', sensor: 'Sıcaklık / nem sensörü' } as const;
-
-function formatTime(at: number | null) {
+function formatTime(at: number | null, locale: string) {
   if (at == null) return '—';
-  return new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return new Date(at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 export default function DeviceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { theme } = useTheme();
+  const { t } = useT();
   const device = useHome((s) => s.devices[id]);
   const roomName = useHome((s) => s.rooms.find((r) => r.id === device?.roomId)?.name);
 
   if (!device) {
     return (
       <View style={[styles.center, { backgroundColor: theme.bg }]}>
-        <Stack.Screen options={{ title: 'Cihaz' }} />
-        <Text style={{ color: theme.muted }}>Cihaz bulunamadı.</Text>
+        <Stack.Screen options={{ title: t.device.title }} />
+        <Text style={{ color: theme.muted }}>{t.device.notFound}</Text>
       </View>
     );
   }
@@ -42,14 +42,14 @@ export default function DeviceScreen() {
       {device.kind === 'sensor' ? <SensorPanel device={device} /> : <PowerPanel device={device} />}
 
       <View style={[styles.group, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Row label="Tür" value={KIND_LABELS[device.kind]} />
-        <Row label="Oda" value={roomName ?? '—'} divider />
+        <Row label={t.device.type} value={t.device.kind[device.kind]} />
+        <Row label={t.device.room} value={roomName ?? '—'} divider />
         <Row
-          label="Bağlantı"
+          label={t.device.connection}
           divider
           value={
             <Text style={{ color: device.online ? theme.ok : theme.danger }}>
-              {device.online ? 'Çevrimiçi' : 'Çevrimdışı'}
+              {device.online ? t.common.online : t.common.offline}
             </Text>
           }
         />
@@ -60,6 +60,7 @@ export default function DeviceScreen() {
 
 function PowerPanel({ device }: { device: SwitchableDevice }) {
   const { theme } = useTheme();
+  const { t } = useT();
   const store = useHomeStore();
   const pending = useHome((s) => !!s.pending[device.id]);
 
@@ -67,7 +68,7 @@ function PowerPanel({ device }: { device: SwitchableDevice }) {
     <PressableScale
       accessibilityRole="switch"
       accessibilityState={{ checked: device.on, busy: pending, disabled: !device.online }}
-      accessibilityLabel={`${device.name} gücü`}
+      accessibilityLabel={t.device.power(device.name)}
       disabled={!device.online}
       onPress={() => {
         tapFeedback();
@@ -85,15 +86,16 @@ function PowerPanel({ device }: { device: SwitchableDevice }) {
       {pending ? (
         <ActivityIndicator color={theme.muted} />
       ) : (
-        <Text style={[styles.heroValue, { color: theme.text }]}>{device.on ? 'Açık' : 'Kapalı'}</Text>
+        <Text style={[styles.heroValue, { color: theme.text }]}>{device.on ? t.common.on : t.common.off}</Text>
       )}
-      <Text style={{ color: theme.muted }}>{device.on ? 'Kapatmak için dokun' : 'Açmak için dokun'}</Text>
+      <Text style={{ color: theme.muted }}>{device.on ? t.device.tapToTurnOff : t.device.tapToTurnOn}</Text>
     </PressableScale>
   );
 }
 
 function SensorPanel({ device }: { device: SensorDevice }) {
   const { theme } = useTheme();
+  const { t } = useT();
   const readings = useHome((s) => s.history[device.id]) ?? EMPTY_READINGS;
 
   return (
@@ -102,11 +104,11 @@ function SensorPanel({ device }: { device: SensorDevice }) {
         <DeviceIcon kind="sensor" on size={56} color={theme.accent} />
         <Text style={[styles.heroValue, { color: theme.text }]}>{device.temperature?.toFixed(1) ?? '—'}°C</Text>
         <Text style={{ color: theme.muted }}>
-          Nem %{device.humidity?.toFixed(0) ?? '—'} · Son ölçüm {formatTime(device.updatedAt)}
+          {t.device.lastReading(device.humidity?.toFixed(0) ?? '—', formatTime(device.updatedAt, t.locale))}
         </Text>
       </View>
 
-      <Text style={[styles.sectionTitle, { color: theme.text }]}>Geçmiş</Text>
+      <Text style={[styles.sectionTitle, { color: theme.text }]}>{t.device.history}</Text>
       <SensorChart readings={readings} />
     </>
   );

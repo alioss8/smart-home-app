@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { historyStats, normalizeSeries, type SensorMetric, type SensorReading } from '@smart-home/core';
+import { useT } from '../i18n';
 import { useTheme } from '../theme';
 
 const CHART_HEIGHT = 140;
 
-const METRICS: Record<SensorMetric, { label: string; unit: string; digits: number; minSpan: number }> = {
-  temperature: { label: 'Sıcaklık', unit: '°C', digits: 1, minSpan: 1 },
-  humidity: { label: 'Nem', unit: '%', digits: 0, minSpan: 5 },
+const METRICS: Record<SensorMetric, { unit: string; digits: number; minSpan: number }> = {
+  temperature: { unit: '°C', digits: 1, minSpan: 1 },
+  humidity: { unit: '%', digits: 0, minSpan: 5 },
 };
 
 type Props = { readings: readonly SensorReading[] };
@@ -18,6 +19,7 @@ type Props = { readings: readonly SensorReading[] };
  */
 export function SensorChart({ readings }: Props) {
   const { theme } = useTheme();
+  const { t } = useT();
   const [metric, setMetric] = useState<SensorMetric>('temperature');
   const config = METRICS[metric];
 
@@ -42,7 +44,7 @@ export function SensorChart({ readings }: Props) {
               style={[styles.segmentItem, selected && { backgroundColor: theme.surface }]}
             >
               <Text style={{ color: selected ? theme.text : theme.muted, fontWeight: selected ? '600' : '400' }}>
-                {METRICS[key].label}
+                {t.chart.metric[key]}
               </Text>
             </Pressable>
           );
@@ -50,15 +52,19 @@ export function SensorChart({ readings }: Props) {
       </View>
 
       {!stats ? (
-        <Text style={[styles.empty, { color: theme.muted }]}>Grafik için ölçüm bekleniyor…</Text>
+        <Text style={[styles.empty, { color: theme.muted }]}>{t.chart.waiting}</Text>
       ) : (
         <>
           <View
             style={styles.chart}
             accessible
-            accessibilityLabel={`${config.label} grafiği. Son ${readings.length} ölçüm, en düşük ${format(
-              stats.min,
-            )}, en yüksek ${format(stats.max)}, şu an ${format(stats.latest)}.`}
+            accessibilityLabel={t.chart.a11y(
+              t.chart.metric[metric],
+              readings.length,
+              format(stats.min),
+              format(stats.max),
+              format(stats.latest),
+            )}
           >
             {heights.map((h, i) => {
               const isLatest = i === heights.length - 1;
@@ -78,16 +84,16 @@ export function SensorChart({ readings }: Props) {
             })}
           </View>
           <View style={styles.axis}>
-            <Text style={[styles.axisText, { color: theme.muted }]}>{readings.length} ölçüm önce</Text>
-            <Text style={[styles.axisText, { color: theme.muted }]}>şimdi</Text>
+            <Text style={[styles.axisText, { color: theme.muted }]}>{t.chart.readingsAgo(readings.length)}</Text>
+            <Text style={[styles.axisText, { color: theme.muted }]}>{t.chart.now}</Text>
           </View>
 
           <View style={styles.stats}>
-            <Figure label="En düşük" value={format(stats.min)} />
-            <Figure label="Ortalama" value={format(stats.average)} />
-            <Figure label="En yüksek" value={format(stats.max)} />
+            <Figure label={t.chart.min} value={format(stats.min)} />
+            <Figure label={t.chart.average} value={format(stats.average)} />
+            <Figure label={t.chart.max} value={format(stats.max)} />
             <Figure
-              label="Değişim"
+              label={t.chart.change}
               value={`${stats.change >= 0 ? '+' : ''}${stats.change.toFixed(config.digits)}${config.unit}`}
             />
           </View>

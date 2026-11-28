@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, type DimensionValue } from 'react-native';
+import { useT } from '../i18n';
 import { useTheme } from '../theme';
 import { cardStyles } from './cardStyles';
 
@@ -39,8 +40,9 @@ export function SkeletonCard() {
 }
 
 export function SkeletonGrid({ count }: { count: number }) {
+  const { t } = useT();
   return (
-    <View style={styles.grid} accessible accessibilityLabel="Yükleniyor">
+    <View style={styles.grid} accessible accessibilityLabel={t.common.loading}>
       {Array.from({ length: count }, (_, i) => (
         <SkeletonCard key={i} />
       ))}

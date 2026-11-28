@@ -14,6 +14,7 @@ import {
 import { useHome } from '@smart-home/core/react';
 import { describeRule, useAutomations } from '../../automations';
 import { tapFeedback } from '../../haptics';
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 const STEP: Record<SensorMetric, number> = { temperature: 0.5, humidity: 1 };
@@ -27,6 +28,7 @@ const selectSwitchable = (s: HomeState) => allDevices(s).filter(isSwitchable);
 
 export default function NewAutomationScreen() {
   const { theme } = useTheme();
+  const { t } = useT();
   const { addRule } = useAutomations();
   const state = useHome((s) => s);
   const sensors = useHome(selectSensors);
@@ -42,7 +44,7 @@ export default function NewAutomationScreen() {
 
   const draft: AutomationRule = {
     id: `rule-${Date.now()}`,
-    name: name.trim() || 'Yeni kural',
+    name: name.trim() || t.newRule.defaultName,
     enabled: true,
     when: { sensorId, metric, op, value },
     then: { deviceId, on },
@@ -52,7 +54,7 @@ export default function NewAutomationScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: theme.bg }} contentContainerStyle={styles.content}>
-      <Field label="Sensör">
+      <Field label={t.newRule.sensor}>
         <Chips
           options={sensors.map((s) => ({ value: s.id, label: s.name }))}
           selected={sensorId}
@@ -60,11 +62,11 @@ export default function NewAutomationScreen() {
         />
       </Field>
 
-      <Field label="Koşul">
+      <Field label={t.newRule.condition}>
         <Chips
           options={[
-            { value: 'temperature', label: 'Sıcaklık' },
-            { value: 'humidity', label: 'Nem' },
+            { value: 'temperature', label: t.chart.metric.temperature },
+            { value: 'humidity', label: t.chart.metric.humidity },
           ]}
           selected={metric}
           onSelect={(m) => {
@@ -74,26 +76,26 @@ export default function NewAutomationScreen() {
         />
         <Chips
           options={[
-            { value: 'above', label: 'Üstüne çıkınca' },
-            { value: 'below', label: 'Altına inince' },
+            { value: 'above', label: t.newRule.above },
+            { value: 'below', label: t.newRule.below },
           ]}
           selected={op}
           onSelect={(o) => setOp(o as 'above' | 'below')}
         />
         <View style={[styles.stepper, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <StepButton icon="remove" label="Azalt" onPress={() => setValue((v) => round(v - STEP[metric]))} />
+          <StepButton icon="remove" label={t.newRule.decrease} onPress={() => setValue((v) => round(v - STEP[metric]))} />
           <Text
             accessibilityRole="adjustable"
-            accessibilityLabel={`Eşik ${value}${unit}`}
+            accessibilityLabel={t.newRule.threshold(`${value}${unit}`)}
             style={[styles.stepValue, { color: theme.text }]}
           >
             {metric === 'temperature' ? `${value.toFixed(1)}°C` : `%${value}`}
           </Text>
-          <StepButton icon="add" label="Artır" onPress={() => setValue((v) => round(v + STEP[metric]))} />
+          <StepButton icon="add" label={t.newRule.increase} onPress={() => setValue((v) => round(v + STEP[metric]))} />
         </View>
       </Field>
 
-      <Field label="Ne olsun?">
+      <Field label={t.newRule.action}>
         <Chips
           options={switchable.map((d: SwitchableDevice) => ({ value: d.id, label: d.name }))}
           selected={deviceId}
@@ -101,26 +103,26 @@ export default function NewAutomationScreen() {
         />
         <Chips
           options={[
-            { value: 'on', label: 'Aç' },
-            { value: 'off', label: 'Kapat' },
+            { value: 'on', label: t.newRule.turnOn },
+            { value: 'off', label: t.newRule.turnOff },
           ]}
           selected={on ? 'on' : 'off'}
           onSelect={(v) => setOn(v === 'on')}
         />
       </Field>
 
-      <Field label="Ad (isteğe bağlı)">
+      <Field label={t.newRule.name}>
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Örn. Sıcakta vantilatör"
+          placeholder={t.newRule.namePlaceholder}
           placeholderTextColor={theme.muted}
           style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.border }]}
         />
       </Field>
 
       <View style={[styles.preview, { backgroundColor: theme.accentSoft, borderColor: theme.accent }]}>
-        <Text style={{ color: theme.text }}>{canSave ? describeRule(draft, state) : 'Önce sensör ve cihaz seç.'}</Text>
+        <Text style={{ color: theme.text }}>{canSave ? describeRule(draft, state, t) : t.newRule.pickFirst}</Text>
       </View>
 
       <Pressable
@@ -133,7 +135,7 @@ export default function NewAutomationScreen() {
         }}
         style={[styles.save, { backgroundColor: canSave ? theme.accent : theme.border }]}
       >
-        <Text style={styles.saveText}>Kuralı kaydet</Text>
+        <Text style={styles.saveText}>{t.newRule.save}</Text>
       </Pressable>
     </ScrollView>
   );

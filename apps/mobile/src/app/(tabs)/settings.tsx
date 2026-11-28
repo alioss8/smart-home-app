@@ -1,21 +1,19 @@
 import Constants from 'expo-constants';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useHome, useHomeStore } from '@smart-home/core/react';
-import { tapFeedback } from '../../haptics';
-import { clearPersistentState } from '../../hooks/usePersistentState';
-import { STATUS_LABELS } from '../../components/ConnectionBadge';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
+import { tapFeedback } from '../../haptics';
+import { clearPersistentState } from '../../hooks/usePersistentState';
+import { useT, type LanguageSetting } from '../../i18n';
 import { useTheme, type ThemeMode } from '../../theme';
 
-const THEME_OPTIONS: { mode: ThemeMode; label: string; hint: string }[] = [
-  { mode: 'system', label: 'Otomatik', hint: 'Telefonun ayarını izler' },
-  { mode: 'light', label: 'Açık', hint: 'Her zaman açık tema' },
-  { mode: 'dark', label: 'Koyu', hint: 'Her zaman koyu tema' },
-];
+const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
+const LANGUAGES: LanguageSetting[] = ['system', 'tr', 'en'];
 
 export default function SettingsTab() {
   const { theme, mode, setMode } = useTheme();
+  const { t, setting, setLanguage } = useT();
   const store = useHomeStore();
   const status = useHome((s) => s.status);
   const adapterMode = useHome((s) => s.mode);
@@ -23,41 +21,30 @@ export default function SettingsTab() {
   const groupStyle = [styles.group, { backgroundColor: theme.surface, borderColor: theme.border }];
 
   return (
-    <Screen title="Ayarlar">
+    <Screen title={t.settings.title}>
       <View style={styles.section}>
-        <SectionTitle>Tema</SectionTitle>
-        <View style={groupStyle} accessibilityRole="radiogroup">
-          {THEME_OPTIONS.map((option, i) => {
-            const selected = option.mode === mode;
-            return (
-              <Pressable
-                key={option.mode}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                onPress={() => {
-                  tapFeedback();
-                  setMode(option.mode);
-                }}
-                style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: theme.border }]}
-              >
-                <View style={styles.rowText}>
-                  <Text style={{ color: theme.text, fontWeight: '600' }}>{option.label}</Text>
-                  <Text style={{ color: theme.muted, fontSize: 13 }}>{option.hint}</Text>
-                </View>
-                <View style={[styles.radio, { borderColor: selected ? theme.accent : theme.border }]}>
-                  {selected ? <View style={[styles.radioDot, { backgroundColor: theme.accent }]} /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        <SectionTitle>{t.settings.theme}</SectionTitle>
+        <RadioGroup
+          options={THEME_MODES.map((m) => ({ value: m, ...t.settings.themeOptions[m] }))}
+          selected={mode}
+          onSelect={setMode}
+        />
       </View>
 
       <View style={styles.section}>
-        <SectionTitle>Bağlantı</SectionTitle>
+        <SectionTitle>{t.settings.language}</SectionTitle>
+        <RadioGroup
+          options={LANGUAGES.map((l) => ({ value: l, ...t.settings.languageOptions[l] }))}
+          selected={setting}
+          onSelect={setLanguage}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <SectionTitle>{t.settings.connection}</SectionTitle>
         <View style={groupStyle}>
-          <InfoRow label="Kaynak" value={adapterMode === 'mock' ? 'Demo (sahte veri)' : 'ESP32 (MQTT)'} />
-          <InfoRow label="Durum" value={STATUS_LABELS[status]} divider />
+          <InfoRow label={t.settings.source} value={adapterMode === 'mock' ? t.settings.sourceMock : t.settings.sourceMqtt} />
+          <InfoRow label={t.settings.status} value={t.status[status]} divider />
           <Pressable
             accessibilityRole="button"
             disabled={status === 'connecting'}
@@ -65,50 +52,89 @@ export default function SettingsTab() {
             style={[styles.row, { borderTopWidth: 1, borderTopColor: theme.border }]}
           >
             <Text style={{ color: status === 'connecting' ? theme.muted : theme.accent, fontWeight: '600' }}>
-              {status === 'connected' ? 'Bağlantıyı kes' : 'Bağlan'}
+              {status === 'connected' ? t.settings.disconnect : t.settings.connect}
             </Text>
           </Pressable>
         </View>
-        <Text style={[styles.footnote, { color: theme.muted }]}>
-          Bağlantı kopunca uygulamanın nasıl davrandığını görmek için kullanabilirsin.
-        </Text>
+        <Text style={[styles.footnote, { color: theme.muted }]}>{t.settings.connectionFootnote}</Text>
       </View>
 
       <View style={styles.section}>
-        <SectionTitle>Veriler</SectionTitle>
+        <SectionTitle>{t.settings.data}</SectionTitle>
         <View style={groupStyle}>
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              Alert.alert('Tercihleri sıfırla', 'Kaydedilen tüm tercihler silinip varsayılanlara dönülecek.', [
-                { text: 'Vazgeç', style: 'cancel' },
+              Alert.alert(t.settings.reset, t.settings.resetBody, [
+                { text: t.common.cancel, style: 'cancel' },
                 {
-                  text: 'Sıfırla',
+                  text: t.settings.resetConfirm,
                   style: 'destructive',
                   onPress: () => {
                     void clearPersistentState();
                     setMode('system');
+                    setLanguage('system');
                   },
                 },
               ])
             }
             style={styles.row}
           >
-            <Text style={{ color: theme.danger }}>Tercihleri sıfırla</Text>
+            <Text style={{ color: theme.danger }}>{t.settings.reset}</Text>
           </Pressable>
         </View>
-        <Text style={[styles.footnote, { color: theme.muted }]}>
-          Tercihlerin bu cihazda saklanır, uygulamayı kapatıp açınca kaybolmaz.
-        </Text>
+        <Text style={[styles.footnote, { color: theme.muted }]}>{t.settings.dataFootnote}</Text>
       </View>
 
       <View style={styles.section}>
-        <SectionTitle>Hakkında</SectionTitle>
+        <SectionTitle>{t.settings.about}</SectionTitle>
         <View style={groupStyle}>
-          <InfoRow label="Sürüm" value={Constants.expoConfig?.version ?? '—'} />
+          <InfoRow label={t.settings.version} value={Constants.expoConfig?.version ?? '—'} />
         </View>
       </View>
     </Screen>
+  );
+}
+
+function RadioGroup<T extends string>({
+  options,
+  selected,
+  onSelect,
+}: {
+  options: { value: T; label: string; hint: string }[];
+  selected: T;
+  onSelect: (value: T) => void;
+}) {
+  const { theme } = useTheme();
+  return (
+    <View
+      style={[styles.group, { backgroundColor: theme.surface, borderColor: theme.border }]}
+      accessibilityRole="radiogroup"
+    >
+      {options.map((option, i) => {
+        const isSelected = option.value === selected;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: isSelected }}
+            onPress={() => {
+              tapFeedback();
+              onSelect(option.value);
+            }}
+            style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: theme.border }]}
+          >
+            <View style={styles.rowText}>
+              <Text style={{ color: theme.text, fontWeight: '600' }}>{option.label}</Text>
+              <Text style={{ color: theme.muted, fontSize: 13 }}>{option.hint}</Text>
+            </View>
+            <View style={[styles.radio, { borderColor: isSelected ? theme.accent : theme.border }]}>
+              {isSelected ? <View style={[styles.radioDot, { backgroundColor: theme.accent }]} /> : null}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 

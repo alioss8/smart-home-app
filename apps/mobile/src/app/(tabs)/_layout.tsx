@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 import { tapFeedback } from '../../haptics';
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -16,6 +17,7 @@ function tabIcon(name: string) {
 
 export default function TabsLayout() {
   const { theme } = useTheme();
+  const { t } = useT();
 
   return (
     <Tabs
@@ -28,10 +30,10 @@ export default function TabsLayout() {
       }}
       screenListeners={{ tabPress: tapFeedback }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Ana sayfa', tabBarIcon: tabIcon('home') }} />
-      <Tabs.Screen name="rooms" options={{ title: 'Odalar', tabBarIcon: tabIcon('grid') }} />
-      <Tabs.Screen name="scenes" options={{ title: 'Senaryolar', tabBarIcon: tabIcon('sparkles') }} />
-      <Tabs.Screen name="settings" options={{ title: 'Ayarlar', tabBarIcon: tabIcon('settings') }} />
+      <Tabs.Screen name="index" options={{ title: t.tabs.home, tabBarIcon: tabIcon('home') }} />
+      <Tabs.Screen name="rooms" options={{ title: t.tabs.rooms, tabBarIcon: tabIcon('grid') }} />
+      <Tabs.Screen name="scenes" options={{ title: t.tabs.scenes, tabBarIcon: tabIcon('sparkles') }} />
+      <Tabs.Screen name="settings" options={{ title: t.tabs.settings, tabBarIcon: tabIcon('settings') }} />
     </Tabs>
   );
 }
