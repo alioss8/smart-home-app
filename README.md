@@ -1,5 +1,7 @@
 # Akıllı Ev
 
+[![CI](https://github.com/alioss8/smart-home-app/actions/workflows/ci.yml/badge.svg)](https://github.com/alioss8/smart-home-app/actions/workflows/ci.yml)
+
 Evdeki ışıkları, prizleri ve sıcaklık/nem sensörlerini telefondan ve tarayıcıdan yöneten bir akıllı ev uygulaması. Mobil uygulama **React Native + Expo**, web paneli **React + Vite** ile yazıldı. İkisi de aynı TypeScript çekirdeğini paylaşıyor. Gerçek cihaz tarafı **ESP32 + MQTT** üzerine kurulu. Cihaz bağlı değilken aynı arayüz, gerçeğini taklit eden sahte (mock) bir ESP32 ile çalışıyor.
 
 <p align="center">
@@ -93,7 +95,7 @@ ESP32-S (CH340C), DHT22, breadboard, LED'ler, 220Ω ve 10kΩ direnç, jumper kab
 
 - [x] Tema, bileşenler, navigasyon, sensör grafiği, kalıcı ayarlar, yükleme durumları, animasyon ve erişilebilirlik
 - [x] Testler ve dokümantasyon
-- [ ] CI (GitHub Actions)
+- [x] CI (GitHub Actions): her PR'da tip kontrolü, testler, web build ve mobil bundle
 - [ ] Senaryolar ve otomasyonlar
 - [ ] Türkçe / İngilizce dil desteği
 - [ ] ESP32 + MQTT ile gerçek cihaz bağlantısı
