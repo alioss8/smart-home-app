@@ -1,10 +1,14 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { SensorDevice, SwitchableDevice } from '@smart-home/core';
+import type { SensorDevice, SensorReading, SwitchableDevice } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
 import { cardStyles } from '../../components/cardStyles';
+import { SensorChart } from '../../components/SensorChart';
 import { useTheme } from '../../theme';
+
+/** Stable fallback so the selector doesn't return a new [] on every render. */
+const EMPTY_READINGS: SensorReading[] = [];
 
 const KIND_LABELS = { light: 'Işık', plug: 'Priz', sensor: 'Sıcaklık / nem sensörü' } as const;
 
@@ -84,8 +88,7 @@ function PowerPanel({ device }: { device: SwitchableDevice }) {
 
 function SensorPanel({ device }: { device: SensorDevice }) {
   const { theme } = useTheme();
-  const readings = useHome((s) => s.history[device.id]);
-  const recent = (readings ?? []).slice(-5).reverse();
+  const readings = useHome((s) => s.history[device.id]) ?? EMPTY_READINGS;
 
   return (
     <>
@@ -97,21 +100,8 @@ function SensorPanel({ device }: { device: SensorDevice }) {
         </Text>
       </View>
 
-      <Text style={[styles.sectionTitle, { color: theme.text }]}>Son ölçümler</Text>
-      <View style={[styles.group, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        {recent.length === 0 ? (
-          <Row label="Henüz ölçüm yok" value="" />
-        ) : (
-          recent.map((r, i) => (
-            <Row
-              key={r.at}
-              divider={i > 0}
-              label={formatTime(r.at)}
-              value={`${r.temperature.toFixed(1)}°C · %${r.humidity.toFixed(0)}`}
-            />
-          ))
-        )}
-      </View>
+      <Text style={[styles.sectionTitle, { color: theme.text }]}>Geçmiş</Text>
+      <SensorChart readings={readings} />
     </>
   );
 }
