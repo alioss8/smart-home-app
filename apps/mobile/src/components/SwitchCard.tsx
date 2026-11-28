@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { SwitchableDevice } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
@@ -17,7 +18,9 @@ export function SwitchCard({ device }: Props) {
       accessibilityState={{ checked: device.on, busy: pending, disabled: !device.online }}
       accessibilityLabel={device.name}
       disabled={!device.online}
+      accessibilityHint="Ayrıntılar için basılı tutun"
       onPress={() => store.setPower(device.id, !device.on)}
+      onLongPress={() => router.push({ pathname: '/device/[id]', params: { id: device.id } })}
       style={({ pressed }) => [
         cardStyles.card,
         {
