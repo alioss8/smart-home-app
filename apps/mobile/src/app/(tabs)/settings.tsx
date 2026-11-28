@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useHome } from '@smart-home/core/react';
+import { clearPersistentState } from '../../hooks/usePersistentState';
 import { STATUS_LABELS } from '../../components/ConnectionBadge';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
@@ -56,6 +57,34 @@ export default function SettingsTab() {
       </View>
 
       <View style={styles.section}>
+        <SectionTitle>Veriler</SectionTitle>
+        <View style={groupStyle}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              Alert.alert('Tercihleri sıfırla', 'Kaydedilen tüm tercihler silinip varsayılanlara dönülecek.', [
+                { text: 'Vazgeç', style: 'cancel' },
+                {
+                  text: 'Sıfırla',
+                  style: 'destructive',
+                  onPress: () => {
+                    void clearPersistentState();
+                    setMode('system');
+                  },
+                },
+              ])
+            }
+            style={styles.row}
+          >
+            <Text style={{ color: theme.danger }}>Tercihleri sıfırla</Text>
+          </Pressable>
+        </View>
+        <Text style={[styles.footnote, { color: theme.muted }]}>
+          Tercihlerin bu cihazda saklanır, uygulamayı kapatıp açınca kaybolmaz.
+        </Text>
+      </View>
+
+      <View style={styles.section}>
         <SectionTitle>Hakkında</SectionTitle>
         <View style={groupStyle}>
           <InfoRow label="Sürüm" value={Constants.expoConfig?.version ?? '—'} />
@@ -82,4 +111,5 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
+  footnote: { fontSize: 13, marginTop: 8, marginHorizontal: 4 },
 });
