@@ -10,6 +10,12 @@ Evdeki ışıkları, prizleri ve sıcaklık/nem sensörlerini telefondan ve tara
   <img src="docs/screenshots/device.png" width="230" alt="Sensör detayı: sıcaklık geçmişi grafiği ve istatistikler" />
   <img src="docs/screenshots/toggle.gif" width="230" alt="Bir ışığı açıp kapatma: animasyonlu düğme" />
 </p>
+<p align="center">
+  <img src="docs/screenshots/scenes.png" width="230" alt="Senaryolar: tek dokunuşla sahneler ve sensöre bağlı otomasyon kuralları" />
+  <img src="docs/screenshots/offline.png" width="230" alt="Bağlantı kopunca: uyarı bandı ve yeniden bağlan düğmesi" />
+  <img src="docs/screenshots/settings.png" width="230" alt="Ayarlar: tema ve dil seçimi" />
+  <img src="docs/screenshots/home-en.png" width="230" alt="İngilizce arayüz: ana sayfa" />
+</p>
 
 ## Özellikler
 
