@@ -30,6 +30,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Ana sayfa', tabBarIcon: tabIcon('home') }} />
       <Tabs.Screen name="rooms" options={{ title: 'Odalar', tabBarIcon: tabIcon('grid') }} />
+      <Tabs.Screen name="scenes" options={{ title: 'Senaryolar', tabBarIcon: tabIcon('sparkles') }} />
       <Tabs.Screen name="settings" options={{ title: 'Ayarlar', tabBarIcon: tabIcon('settings') }} />
     </Tabs>
   );
