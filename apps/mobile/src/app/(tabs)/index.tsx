@@ -1,0 +1,73 @@
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { isSwitchable, summary, type Device, type HomeState, type SensorDevice } from '@smart-home/core';
+import { useHome } from '@smart-home/core/react';
+import { ConnectionBadge } from '../../components/ConnectionBadge';
+import { Screen } from '../../components/Screen';
+import { SectionTitle } from '../../components/SectionTitle';
+import { SensorCard } from '../../components/SensorCard';
+import { Stat } from '../../components/Stat';
+import { SwitchCard } from '../../components/SwitchCard';
+import { useTheme } from '../../theme';
+
+function allDevices(state: HomeState): Device[] {
+  return state.deviceOrder.map((id) => state.devices[id]).filter((d): d is Device => !!d);
+}
+
+const selectSensors = (s: HomeState) => allDevices(s).filter((d): d is SensorDevice => d.kind === 'sensor');
+const selectActive = (s: HomeState) => allDevices(s).filter(isSwitchable).filter((d) => d.on);
+
+export default function HomeTab() {
+  const { theme } = useTheme();
+  const loaded = useHome((s) => s.rooms.length > 0);
+  const roomCount = useHome((s) => s.rooms.length);
+  const stats = useHome(summary);
+  const sensors = useHome(selectSensors);
+  const active = useHome(selectActive);
+
+  return (
+    <Screen eyebrow="Akıllı Ev" title="Evim" accessory={<ConnectionBadge />}>
+      <View style={styles.stats}>
+        <Stat label="Açık cihaz" value={`${stats.activeCount}/${stats.switchableCount}`} />
+        <Stat
+          label="Ort. sıcaklık"
+          value={stats.averageTemperature == null ? '—' : `${stats.averageTemperature.toFixed(1)}°`}
+        />
+        <Stat label="Oda" value={String(roomCount)} />
+      </View>
+
+      {!loaded ? (
+        <ActivityIndicator color={theme.muted} style={{ marginTop: 32 }} />
+      ) : (
+        <>
+          <View style={styles.section}>
+            <SectionTitle>İklim</SectionTitle>
+            <View style={styles.grid}>
+              {sensors.map((device) => (
+                <SensorCard key={device.id} device={device} />
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <SectionTitle>Şu an açık</SectionTitle>
+            {active.length === 0 ? (
+              <Text style={{ color: theme.muted }}>Tüm cihazlar kapalı.</Text>
+            ) : (
+              <View style={styles.grid}>
+                {active.map((device) => (
+                  <SwitchCard key={device.id} device={device} />
+                ))}
+              </View>
+            )}
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stats: { flexDirection: 'row', gap: 8, marginBottom: 24 },
+  section: { marginBottom: 24 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+});
