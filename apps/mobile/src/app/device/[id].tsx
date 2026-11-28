@@ -1,10 +1,13 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SensorDevice, SensorReading, SwitchableDevice } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
 import { cardStyles } from '../../components/cardStyles';
+import { DeviceIcon } from '../../components/DeviceIcon';
+import { PressableScale } from '../../components/PressableScale';
 import { SensorChart } from '../../components/SensorChart';
+import { tapFeedback } from '../../haptics';
 import { useTheme } from '../../theme';
 
 /** Stable fallback so the selector doesn't return a new [] on every render. */
@@ -61,12 +64,15 @@ function PowerPanel({ device }: { device: SwitchableDevice }) {
   const pending = useHome((s) => !!s.pending[device.id]);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="switch"
       accessibilityState={{ checked: device.on, busy: pending, disabled: !device.online }}
       accessibilityLabel={`${device.name} gücü`}
       disabled={!device.online}
-      onPress={() => store.setPower(device.id, !device.on)}
+      onPress={() => {
+        tapFeedback();
+        void store.setPower(device.id, !device.on);
+      }}
       style={[
         styles.hero,
         {
@@ -75,14 +81,14 @@ function PowerPanel({ device }: { device: SwitchableDevice }) {
         },
       ]}
     >
-      <Text style={styles.heroIcon}>{device.kind === 'light' ? '💡' : '🔌'}</Text>
+      <DeviceIcon kind={device.kind} on={device.on} size={56} color={device.on ? theme.accent : theme.muted} />
       {pending ? (
         <ActivityIndicator color={theme.muted} />
       ) : (
         <Text style={[styles.heroValue, { color: theme.text }]}>{device.on ? 'Açık' : 'Kapalı'}</Text>
       )}
       <Text style={{ color: theme.muted }}>{device.on ? 'Kapatmak için dokun' : 'Açmak için dokun'}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -93,7 +99,7 @@ function SensorPanel({ device }: { device: SensorDevice }) {
   return (
     <>
       <View style={[styles.hero, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={styles.heroIcon}>🌡️</Text>
+        <DeviceIcon kind="sensor" on size={56} color={theme.accent} />
         <Text style={[styles.heroValue, { color: theme.text }]}>{device.temperature?.toFixed(1) ?? '—'}°C</Text>
         <Text style={{ color: theme.muted }}>
           Nem %{device.humidity?.toFixed(0) ?? '—'} · Son ölçüm {formatTime(device.updatedAt)}
@@ -120,7 +126,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, gap: 16, paddingBottom: 48 },
   hero: { alignItems: 'center', gap: 8, padding: 24, borderRadius: 20, borderWidth: 1 },
-  heroIcon: { fontSize: 48 },
   heroValue: { ...cardStyles.value, fontSize: 36 },
   sectionTitle: { fontSize: 18, fontWeight: '600' },
   group: { borderRadius: 16, borderWidth: 1, overflow: 'hidden' },

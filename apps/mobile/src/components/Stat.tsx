@@ -8,7 +8,7 @@ export function Stat({ label, value }: Props) {
   const { theme } = useTheme();
 
   return (
-    <View style={[styles.stat, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={[styles.stat,{ backgroundColor: theme.surface, borderColor: theme.border }]}>
       <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
       <Text style={[cardStyles.value, { color: theme.text }]}>{value}</Text>
     </View>

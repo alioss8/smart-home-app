@@ -1,33 +1,30 @@
 import { router } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import type { SensorDevice } from '@smart-home/core';
 import { useTheme } from '../theme';
 import { cardStyles } from './cardStyles';
+import { DeviceIcon } from './DeviceIcon';
+import { PressableScale } from './PressableScale';
 
 type Props = { device: SensorDevice };
 
 export function SensorCard({ device }: Props) {
   const { theme } = useTheme();
+  const temperature = device.temperature?.toFixed(1);
+  const humidity = device.humidity?.toFixed(0);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${device.name}, ${device.temperature?.toFixed(1) ?? 'bilinmiyor'} derece`}
-      accessibilityHint="Ayrıntıları açar"
+      accessibilityLabel={`${device.name}: ${temperature ?? 'bilinmiyor'} derece, nem yüzde ${humidity ?? 'bilinmiyor'}`}
+      accessibilityHint="Geçmiş grafiğini açar"
       onPress={() => router.push({ pathname: '/device/[id]', params: { id: device.id } })}
-      style={({ pressed }) => [
-        cardStyles.card,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
-        },
-      ]}
+      style={[cardStyles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
     >
-      <Text style={cardStyles.icon}>🌡️</Text>
+      <DeviceIcon kind="sensor" on color={theme.accent} />
       <Text style={[cardStyles.name, { color: theme.text }]}>{device.name}</Text>
-      <Text style={[cardStyles.value, { color: theme.text }]}>{device.temperature?.toFixed(1) ?? '—'}°C</Text>
-      <Text style={{ color: theme.muted }}>Nem %{device.humidity?.toFixed(0) ?? '—'}</Text>
-    </Pressable>
+      <Text style={[cardStyles.value, { color: theme.text }]}>{temperature ?? '—'}°C</Text>
+      <Text style={{ color: theme.muted }}>Nem %{humidity ?? '—'}</Text>
+    </PressableScale>
   );
 }
