@@ -54,4 +54,20 @@ describe('HomeStore with MockAdapter', () => {
     // One reading from the initial snapshot plus three ticks.
     expect(store.getState().history['living-climate']).toHaveLength(4);
   });
+
+  it('refresh reconnects and keeps devices on screen meanwhile', async () => {
+    const store = await connected();
+    await store.stop();
+    expect(store.getState().status).toBe('idle');
+
+    const refreshing = store.refresh();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.getState().status).toBe('connecting');
+    expect(store.getState().deviceOrder.length).toBeGreaterThan(0);
+
+    await vi.advanceTimersByTimeAsync(100);
+    await refreshing;
+    expect(store.getState().status).toBe('connected');
+    expect(store.getState().error).toBeNull();
+  });
 });

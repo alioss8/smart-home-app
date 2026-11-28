@@ -1,10 +1,11 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { isSwitchable, summary, type Device, type HomeState, type SensorDevice } from '@smart-home/core';
-import { useHome } from '@smart-home/core/react';
+import { useHome, useHomeStore } from '@smart-home/core/react';
 import { ConnectionBadge } from '../../components/ConnectionBadge';
 import { Screen } from '../../components/Screen';
 import { SectionTitle } from '../../components/SectionTitle';
 import { SensorCard } from '../../components/SensorCard';
+import { SkeletonGrid } from '../../components/Skeleton';
 import { Stat } from '../../components/Stat';
 import { SwitchCard } from '../../components/SwitchCard';
 import { useTheme } from '../../theme';
@@ -18,6 +19,7 @@ const selectActive = (s: HomeState) => allDevices(s).filter(isSwitchable).filter
 
 export default function HomeTab() {
   const { theme } = useTheme();
+  const store = useHomeStore();
   const loaded = useHome((s) => s.rooms.length > 0);
   const roomCount = useHome((s) => s.rooms.length);
   const stats = useHome(summary);
@@ -25,7 +27,7 @@ export default function HomeTab() {
   const active = useHome(selectActive);
 
   return (
-    <Screen eyebrow="Akıllı Ev" title="Evim" accessory={<ConnectionBadge />}>
+    <Screen eyebrow="Akıllı Ev" title="Evim" accessory={<ConnectionBadge />} onRefresh={() => store.refresh()}>
       <View style={styles.stats}>
         <Stat label="Açık cihaz" value={`${stats.activeCount}/${stats.switchableCount}`} />
         <Stat
@@ -36,7 +38,16 @@ export default function HomeTab() {
       </View>
 
       {!loaded ? (
-        <ActivityIndicator color={theme.muted} style={{ marginTop: 32 }} />
+        <>
+          <View style={styles.section}>
+            <SectionTitle>İklim</SectionTitle>
+            <SkeletonGrid count={2} />
+          </View>
+          <View style={styles.section}>
+            <SectionTitle>Şu an açık</SectionTitle>
+            <SkeletonGrid count={2} />
+          </View>
+        </>
       ) : (
         <>
           <View style={styles.section}>

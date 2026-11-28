@@ -72,6 +72,17 @@ export class HomeStore {
     this.set({ status: 'idle' });
   }
 
+  /**
+   * Drop the connection and open it again, reloading rooms and devices.
+   * Used for pull-to-refresh and the "reconnect" button. Devices already on
+   * screen stay visible while the new connection is made.
+   */
+  async refresh() {
+    await this.stop();
+    this.set({ error: null });
+    await this.start();
+  }
+
   /** Swap mock <-> real at runtime without the UI noticing. */
   async setAdapter(adapter: DeviceAdapter) {
     await this.stop();

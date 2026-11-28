@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useHome } from '@smart-home/core/react';
+import { useHome, useHomeStore } from '@smart-home/core/react';
 import { clearPersistentState } from '../../hooks/usePersistentState';
 import { STATUS_LABELS } from '../../components/ConnectionBadge';
 import { Screen } from '../../components/Screen';
@@ -15,6 +15,7 @@ const THEME_OPTIONS: { mode: ThemeMode; label: string; hint: string }[] = [
 
 export default function SettingsTab() {
   const { theme, mode, setMode } = useTheme();
+  const store = useHomeStore();
   const status = useHome((s) => s.status);
   const adapterMode = useHome((s) => s.mode);
 
@@ -53,7 +54,20 @@ export default function SettingsTab() {
         <View style={groupStyle}>
           <InfoRow label="Kaynak" value={adapterMode === 'mock' ? 'Demo (sahte veri)' : 'ESP32 (MQTT)'} />
           <InfoRow label="Durum" value={STATUS_LABELS[status]} divider />
+          <Pressable
+            accessibilityRole="button"
+            disabled={status === 'connecting'}
+            onPress={() => void (status === 'connected' ? store.stop() : store.refresh())}
+            style={[styles.row, { borderTopWidth: 1, borderTopColor: theme.border }]}
+          >
+            <Text style={{ color: status === 'connecting' ? theme.muted : theme.accent, fontWeight: '600' }}>
+              {status === 'connected' ? 'Bağlantıyı kes' : 'Bağlan'}
+            </Text>
+          </Pressable>
         </View>
+        <Text style={[styles.footnote, { color: theme.muted }]}>
+          Bağlantı kopunca uygulamanın nasıl davrandığını görmek için kullanabilirsin.
+        </Text>
       </View>
 
       <View style={styles.section}>
