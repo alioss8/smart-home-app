@@ -1,9 +1,13 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { SwitchableDevice } from '@smart-home/core';
 import { useHome, useHomeStore } from '@smart-home/core/react';
+import { tapFeedback } from '../haptics';
 import { useTheme } from '../theme';
 import { cardStyles } from './cardStyles';
+import { DeviceIcon } from './DeviceIcon';
+import { PressableScale } from './PressableScale';
+import { Toggle } from './Toggle';
 
 type Props = { device: SwitchableDevice };
 
@@ -13,41 +17,48 @@ export function SwitchCard({ device }: Props) {
   const pending = useHome((s) => !!s.pending[device.id]);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="switch"
-      accessibilityState={{ checked: device.on, busy: pending, disabled: !device.online }}
       accessibilityLabel={device.name}
-      disabled={!device.online}
+      accessibilityState={{ checked: device.on, busy: pending, disabled: !device.online }}
       accessibilityHint="Ayrıntılar için basılı tutun"
-      onPress={() => store.setPower(device.id, !device.on)}
-      onLongPress={() => router.push({ pathname: '/device/[id]', params: { id: device.id } })}
-      style={({ pressed }) => [
+      accessibilityActions={[{ name: 'longpress', label: 'Ayrıntıları aç' }]}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'longpress') openDetails();
+      }}
+      disabled={!device.online}
+      onPress={() => {
+        tapFeedback();
+        void store.setPower(device.id, !device.on);
+      }}
+      onLongPress={openDetails}
+      style={[
         cardStyles.card,
         {
           backgroundColor: device.on ? theme.accentSoft : theme.surface,
           borderColor: device.on ? theme.accent : theme.border,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
+          opacity: device.online ? 1 : 0.5,
         },
       ]}
     >
       <View style={styles.top}>
-        <Text style={cardStyles.icon}>{device.kind === 'light' ? '💡' : '🔌'}</Text>
-        <View style={[styles.toggle, { backgroundColor: device.on ? theme.accent : theme.border }]}>
-          <View style={[styles.thumb, { alignSelf: device.on ? 'flex-end' : 'flex-start' }]} />
-        </View>
+        <DeviceIcon kind={device.kind} on={device.on} color={device.on ? theme.accent : theme.muted} />
+        <Toggle on={device.on} onColor={theme.accent} offColor={theme.border} />
       </View>
       <Text style={[cardStyles.name, { color: theme.text }]}>{device.name}</Text>
       {pending ? (
         <ActivityIndicator size="small" color={theme.muted} style={{ alignSelf: 'flex-start' }} />
       ) : (
-        <Text style={{ color: theme.muted }}>{device.on ? 'Açık' : 'Kapalı'}</Text>
+        <Text style={{ color: theme.muted }}>{!device.online ? 'Çevrimdışı' : device.on ? 'Açık' : 'Kapalı'}</Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
+
+  function openDetails() {
+    router.push({ pathname: '/device/[id]', params: { id: device.id } });
+  }
 }
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  toggle: { width: 40, height: 24, borderRadius: 12, padding: 3, justifyContent: 'center' },
-  thumb: { width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff' },
 });

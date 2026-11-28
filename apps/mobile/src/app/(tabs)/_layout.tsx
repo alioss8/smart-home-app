@@ -1,10 +1,17 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import type { ComponentProps } from 'react';
+import type { ColorValue } from 'react-native';
+import { tapFeedback } from '../../haptics';
 import { useTheme } from '../../theme';
 
-/** Emoji icons for now; a proper icon set comes with the polish step. */
-function TabIcon({ glyph, focused }: { glyph: string; focused: boolean }) {
-  return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.5 }}>{glyph}</Text>;
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** Filled icon for the active tab, outline for the rest. */
+function tabIcon(name: string) {
+  return ({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) => (
+    <Ionicons name={(focused ? name : `${name}-outline`) as IconName} size={size} color={color as string} />
+  );
 }
 
 export default function TabsLayout() {
@@ -19,19 +26,11 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
         sceneStyle: { backgroundColor: theme.bg },
       }}
+      screenListeners={{ tabPress: tapFeedback }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{ title: 'Ana sayfa', tabBarIcon: ({ focused }) => <TabIcon glyph="🏠" focused={focused} /> }}
-      />
-      <Tabs.Screen
-        name="rooms"
-        options={{ title: 'Odalar', tabBarIcon: ({ focused }) => <TabIcon glyph="🚪" focused={focused} /> }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{ title: 'Ayarlar', tabBarIcon: ({ focused }) => <TabIcon glyph="⚙️" focused={focused} /> }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Ana sayfa', tabBarIcon: tabIcon('home') }} />
+      <Tabs.Screen name="rooms" options={{ title: 'Odalar', tabBarIcon: tabIcon('grid') }} />
+      <Tabs.Screen name="settings" options={{ title: 'Ayarlar', tabBarIcon: tabIcon('settings') }} />
     </Tabs>
   );
 }

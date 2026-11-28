@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useHome, useHomeStore } from '@smart-home/core/react';
+import { tapFeedback } from '../../haptics';
 import { clearPersistentState } from '../../hooks/usePersistentState';
 import { STATUS_LABELS } from '../../components/ConnectionBadge';
 import { Screen } from '../../components/Screen';
@@ -33,7 +34,10 @@ export default function SettingsTab() {
                 key={option.mode}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selected }}
-                onPress={() => setMode(option.mode)}
+                onPress={() => {
+                  tapFeedback();
+                  setMode(option.mode);
+                }}
                 style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: theme.border }]}
               >
                 <View style={styles.rowText}>

@@ -19,7 +19,10 @@ export function ConnectionBadge() {
   const dotColor = { idle: theme.muted, connecting: theme.warn, connected: theme.ok, error: theme.danger }[status];
 
   return (
-    <View style={[styles.badge, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <View
+      accessible
+      accessibilityLabel={`Bağlantı: ${STATUS_LABELS[status]}, ${mode === 'mock' ? 'demo modu' : 'ESP32'}`}
+      style={[styles.badge,{ backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={[styles.dot, { backgroundColor: dotColor }]} />
       <Text style={{ color: theme.text }}>{STATUS_LABELS[status]}</Text>
       <Text style={{ color: theme.muted }}> · {mode === 'mock' ? 'Demo' : 'ESP32'}</Text>
